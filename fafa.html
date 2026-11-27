@@ -1,0 +1,493 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profile Customizer</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:#f1f2f6;color:#292936;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+main{max-width:760px;margin:auto}
+h1{font-size:27px;margin-bottom:5px}
+h2{font-size:17px;margin:0 0 14px}
+p{font-size:13px;color:#888}
+.panel{background:white;border-radius:17px;padding:17px;margin:14px 0}
+label{display:block;font-size:12px;font-weight:700;margin:13px 0 6px}
+input,textarea,select{width:100%;padding:11px;border:1px solid #dddde6;border-radius:10px;font:inherit;background:white;color:#292936}
+textarea{resize:vertical}
+input[type=color]{height:43px;padding:4px}
+input[type=file]{font-size:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:10px;padding:12px;background:#292936;color:white;font-weight:650;cursor:pointer}
+button.secondary{background:#eeeef3;color:#333}
+button.danger{background:#ffe8e8;color:#b33}
+.full{width:100%}
+
+/* PROFILE */
+.preview{
+ --accent:#899be9;--profile-bg:#f9f8ff;--profile-text:#292936;
+ background:var(--profile-bg);color:var(--profile-text);
+ border-radius:19px;overflow:hidden;position:relative;
+ transition:background .2s;
+}
+.preview.glow{box-shadow:0 0 25px var(--accent)}
+.preview.neon{box-shadow:0 0 12px var(--accent),0 0 30px var(--accent)}
+.preview.dots{background-image:radial-gradient(#aaa5 1px,transparent 1px);background-size:15px 15px}
+.preview.stripes{background-image:repeating-linear-gradient(135deg,transparent 0 18px,#8881 19px 20px)}
+.preview.stars{background-image:radial-gradient(var(--accent) 1px,transparent 1px);background-size:28px 28px}
+
+/* BANNER */
+.banner{height:150px;position:relative;background:#d9dafa center/cover;overflow:hidden}
+.banner-overlay{position:absolute;inset:0;pointer-events:none}
+.banner-overlay.none{display:none}
+.banner-overlay.gradient{background:linear-gradient(135deg,#0003,#fff1,#0002)}
+.banner-overlay.dark{background:linear-gradient(#0002,#0006)}
+.banner-overlay.glitter{background-image:radial-gradient(#fff 1px,transparent 2px);background-size:20px 20px}
+.banner-overlay.stars{background-image:radial-gradient(#fff 1.5px,transparent 2px),radial-gradient(#fff9 1px,transparent 2px);background-size:37px 37px,19px 19px}
+.banner-overlay.aurora{background:linear-gradient(125deg,#00e0a455,#a34cff66,#00baff66,#ff7bd555);mix-blend-mode:screen}
+.banner-overlay.sunset{background:linear-gradient(140deg,#ff8b6b88,#ffcf6c77,#b67cff88)}
+.banner-overlay.mesh{background:repeating-linear-gradient(0deg,#fff2 0 1px,transparent 1px 25px),repeating-linear-gradient(90deg,#fff2 0 1px,transparent 1px 25px)}
+.banner-overlay.vintage{background:#9b785522;backdrop-filter:sepia(.6)}
+.banner-overlay.holo{background:linear-gradient(120deg,#ff8ac855,#8edfff66,#b6a0ff77,#ff8ac855);background-size:200% 200%;animation:overlayFlow 5s ease infinite}
+.banner-overlay.blur{backdrop-filter:blur(2px);background:#ffffff12}
+@keyframes overlayFlow{50%{background-position:100% 100%}}
+
+/* BANNER DIVIDERS */
+.banner-divider{position:absolute;bottom:-1px;left:0;width:100%;height:65px;pointer-events:none}
+.banner-divider svg{display:block;width:100%;height:100%}
+.banner-divider.fade{
+ height:120px;
+ background:linear-gradient(to bottom,
+ transparent 0%,
+ color-mix(in srgb,var(--profile-bg) 5%,transparent) 20%,
+ color-mix(in srgb,var(--profile-bg) 18%,transparent) 42%,
+ color-mix(in srgb,var(--profile-bg) 42%,transparent) 62%,
+ color-mix(in srgb,var(--profile-bg) 72%,transparent) 82%,
+ var(--profile-bg) 100%);
+}
+.banner-divider.wave{height:65px}
+.banner-divider.bubbly{height:45px}
+
+/* AVATAR */
+.profile-body{padding:0 18px 22px}
+.avatar-wrap{width:105px;height:105px;margin-top:-48px;position:relative;z-index:3}
+.avatar{width:100%;height:100%;object-fit:cover;border-radius:50%;border:4px solid var(--profile-bg);background:#e6e6ed;display:block}
+.avatar.square{border-radius:15px}
+.avatar.rounded{border-radius:30%}
+.avatar-frame{position:absolute;inset:-6px;border-radius:50%;pointer-events:none}
+.avatar-frame.solid{border:5px solid var(--accent)}
+.avatar-frame.double{border:7px double var(--accent)}
+.avatar-frame.dashed{border:5px dashed var(--accent)}
+.avatar-frame.dotted{border:6px dotted var(--accent)}
+.avatar-frame.rainbow{
+ border:6px solid transparent;
+ background:conic-gradient(red,#ff9d00,#ff0,#38d65a,#00c9ff,#7b54ff,#ed36a8,red) border-box;
+ -webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+ -webkit-mask-composite:xor;mask-composite:exclude;
+}
+.avatar-frame.neon{border:4px solid var(--accent);box-shadow:0 0 8px var(--accent),inset 0 0 8px var(--accent)}
+.avatar-frame.glass{border:4px solid #ffffffaa;box-shadow:0 0 0 3px #ffffff55,0 0 15px #fff9}
+.avatar-frame.gold{border:5px solid #d8b04b;box-shadow:0 0 7px #e9c76b}
+.avatar-frame.animated{
+ border:5px solid transparent;
+ background:conic-gradient(#f0f,#0ff,#ff0,#f0f) border-box;
+ -webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+ -webkit-mask-composite:xor;mask-composite:exclude;
+ animation:spin 3s linear infinite;
+}
+.avatar-frame.pulse{border:5px solid var(--accent);animation:pulse 1.7s ease-in-out infinite}
+.avatar-frame.flow{
+ border:5px solid transparent;
+ background:linear-gradient(120deg,#f0a,#0df,#a8f,#f0a) border-box;
+ background-size:300% 300%;
+ -webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+ -webkit-mask-composite:xor;mask-composite:exclude;
+ animation:flow 4s linear infinite;
+}
+.avatar-frame.orbit{border:3px dashed var(--accent);animation:spin 7s linear infinite}
+.avatar-frame.pastel{
+ border:6px solid transparent;
+ background:conic-gradient(#ffc4dd,#c8c4ff,#b9f0e1,#ffc4dd) border-box;
+ -webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+ -webkit-mask-composite:xor;mask-composite:exclude;
+ animation:spin 8s linear infinite;
+}
+.avatar-frame.shimmer{border:5px solid #d9bb62;animation:shine 2s ease-in-out infinite}
+.avatar-frame.fire{border:5px solid #ff783d;box-shadow:0 0 9px #ff783d;animation:pulse 1s infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{filter:brightness(1.6);transform:scale(1.045)}}
+@keyframes flow{to{background-position:300% 50%}}
+@keyframes shine{50%{filter:brightness(1.7);box-shadow:0 0 17px #f5d778}}
+
+/* STATUS BUBBLE */
+.status-bubble{
+ position:absolute;z-index:5;right:-7px;bottom:0;
+ min-width:20px;height:20px;border-radius:20px;
+ border:3px solid var(--profile-bg);
+ background:#888;
+ display:flex;align-items:center;justify-content:center;
+ font-size:9px;font-weight:750;color:white;
+ padding:0 5px;white-space:nowrap;
+}
+.status-bubble.online{background:#35c878}
+.status-bubble.idle{background:#f2b83f}
+.status-bubble.busy{background:#ed5965}
+.status-bubble.offline{background:#9699a5}
+.status-bubble.invisible{background:#9699a5}
+.status-bubble.custom{background:var(--accent);min-width:26px;height:23px;border-radius:9px}
+
+/* TEXT */
+.name{font-size:22px;font-weight:800;margin-top:12px;overflow-wrap:anywhere}
+.subheading{font-size:13px;opacity:.7;margin-top:4px}
+.username{font-size:13px;opacity:.55;margin-top:4px}
+.flair-icon{font-size:17px;margin-right:5px;vertical-align:middle}
+.flair-label{font-size:12px;opacity:.7}
+.badge{display:inline-block;background:var(--accent);color:white;padding:5px 9px;border-radius:8px;font-size:11px;margin:10px 5px 0 0;font-weight:700}
+.nameplate{display:inline-block;padding:7px 12px;border-radius:8px;background:linear-gradient(120deg,var(--accent),#b8a4ed);color:white;font-size:12px;margin-top:10px;font-weight:700}
+.bio{font-size:14px;line-height:1.6;margin-top:13px;white-space:pre-wrap}
+.metadata{font-size:12px;opacity:.65;margin-top:9px}
+.link{font-size:13px;color:var(--accent);margin-top:9px}
+
+/* CONTENT DIVIDERS */
+.content-divider{margin:17px 0;height:3px;background:var(--accent)}
+.content-divider.dashed{background:repeating-linear-gradient(90deg,var(--accent) 0 8px,transparent 8px 14px)}
+.content-divider.dotted{background:radial-gradient(circle,var(--accent) 2px,transparent 2.5px);background-size:12px 4px}
+.content-divider.double{height:5px;background:linear-gradient(to bottom,var(--accent) 0 2px,transparent 2px 4px,var(--accent) 4px)}
+.content-divider.gradient{background:linear-gradient(90deg,transparent,var(--accent),#e6a4d9,transparent)}
+.content-divider.wave,.content-divider.doublewave,.content-divider.scallop{height:16px;background:none}
+.content-divider svg{width:100%;height:100%;display:block}
+.section-title{font-size:14px;font-weight:750;margin:15px 0}
+.highlights{display:flex;gap:15px;flex-wrap:wrap}
+.highlight{text-align:center;width:67px}
+.highlight img,.highlight .emoji{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;background:#eee;font-size:23px;margin:auto}
+.highlight span{font-size:11px;display:block;margin-top:6px;overflow-wrap:anywhere}
+
+/* PROFILE EFFECTS */
+.preview.effect-float .avatar-wrap{animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-5px)}}
+.preview.effect-pulse .avatar-frame{animation:pulse 1.8s ease-in-out infinite}
+.preview.effect-shimmer .nameplate{background:linear-gradient(110deg,var(--accent),#fff,var(--accent));background-size:200% 100%;animation:shimmer 3s linear infinite}
+@keyframes shimmer{to{background-position:200% center}}
+.preview.effect-breathe{animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 25px var(--accent)}}
+.preview.effect-sparkle:after{content:"✦     ✧       ✦";position:absolute;top:10px;right:15px;color:var(--accent);pointer-events:none}
+.preview.effect-holo{background-image:linear-gradient(120deg,#ff8ac822,#8edfff33,#b6a0ff33,#ff8ac822);background-size:300% 300%;animation:flow 8s ease infinite}
+.preview.effect-border{outline:2px solid var(--accent);outline-offset:-7px}
+.preview.effect-soft{box-shadow:0 10px 30px #0001}
+.preview.effect-neon{box-shadow:0 0 12px var(--accent),0 0 30px var(--accent)}
+.preview.effect-glitter{background-image:radial-gradient(#fff9 1px,transparent 2px);background-size:21px 21px}
+.preview.effect-tilt .avatar-wrap{transform:rotate(-4deg)}
+@media(prefers-reduced-motion:reduce){.preview *,.banner-overlay{animation:none!important}}
+@media(max-width:420px){body{padding:10px}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Profile Studio</h1>
+<p>Your profile, your rules. Customize everything.</p>
+
+<div class="panel">
+<h2>Live Preview</h2>
+<div class="preview" id="profile">
+ <div class="banner" id="pBanner">
+  <div class="banner-overlay none" id="pOverlay"></div>
+  <div class="banner-divider fade" id="pBannerDivider"></div>
+ </div>
+ <div class="profile-body">
+  <div class="avatar-wrap">
+   <img class="avatar" id="pAvatar" alt="Avatar">
+   <div class="avatar-frame" id="pFrame"></div>
+   <div class="status-bubble online" id="pStatusBubble"></div>
+  </div>
+  <div class="name" id="pName">Your Name</div>
+  <div class="subheading" id="pSub">Your subheading</div>
+  <div class="username" id="pUser">@username</div>
+  <div id="pFlair"></div>
+  <div id="pBadges"></div>
+  <div id="pNameplate"></div>
+  <div class="bio" id="pBio">Your bio appears here.</div>
+  <div class="metadata" id="pPronouns"></div>
+  <div class="metadata" id="pLocation"></div>
+  <div class="link" id="pWebsite"></div>
+  <div class="content-divider" id="pDivider"></div>
+  <div class="section-title" id="pHighlightTitle">Highlights</div>
+  <div class="highlights" id="pHighlights"></div>
+  <div class="metadata" id="pStatusText"></div>
+ </div>
+</div>
+<p>Animated GIFs and frames are visible in the preview.</p>
+</div>
+
+<div class="panel">
+<h2>01 — Identity</h2>
+<label>Display name</label><input id="name" placeholder="Your name">
+<label>Username</label><input id="username" placeholder="@username">
+<label>Subheading</label><input id="sub" placeholder="Artist • Creator • Dreamer">
+<label>Bio</label><textarea id="bio" rows="3" placeholder="Tell people about yourself"></textarea>
+<div class="row">
+<div><label>Pronouns</label><input id="pronouns" placeholder="she/her"></div>
+<div><label>Location</label><input id="location" placeholder="Location"></div>
+</div>
+<label>Website</label><input id="website" placeholder="Website">
+</div>
+
+<div class="panel">
+<h2>02 — Avatar & Frames</h2>
+<label>Avatar image or GIF</label><input type="file" id="avatarFile" accept="image/*">
+<label>Avatar shape</label>
+<select id="avatarShape"><option value="">Circle</option><option value="square">Square</option><option value="rounded">Rounded</option></select>
+<label>Profile frame</label>
+<select id="frame">
+<option value="">None</option>
+<option value="solid">Classic</option><option value="double">Double ring</option>
+<option value="dashed">Dashed</option><option value="dotted">Dotted</option>
+<option value="rainbow">Rainbow gradient</option><option value="neon">Neon glow</option>
+<option value="glass">Glass</option><option value="gold">Golden</option>
+<option value="animated">Animated rainbow</option><option value="pulse">Pulsing neon</option>
+<option value="flow">Flowing gradient</option><option value="orbit">Orbiting dashed ring</option>
+<option value="pastel">Pastel rainbow</option><option value="shimmer">Shimmering gold</option>
+<option value="fire">Flame glow</option>
+</select>
+<label>Frame color</label><input type="color" id="accent" value="#899be9">
+</div>
+
+<div class="panel">
+<h2>03 — Status Bubble</h2>
+<label>Status type</label>
+<select id="statusType">
+<option value="online">Online — green</option>
+<option value="idle">Idle — yellow</option>
+<option value="busy">Busy — red</option>
+<option value="offline">Offline — gray</option>
+<option value="invisible">Invisible</option>
+<option value="custom">Custom text bubble</option>
+<option value="none">Hide status</option>
+</select>
+<label>Custom status text</label><input id="statusCustom" maxlength="8" placeholder="e.g. ART">
+<label>Show status label under profile</label>
+<select id="statusLabel"><option value="yes">Yes</option><option value="no">No</option></select>
+</div>
+
+<div class="panel">
+<h2>04 — Banner</h2>
+<label>Banner image or GIF</label><input type="file" id="bannerFile" accept="image/*">
+<label>Banner height</label><input type="range" id="bannerHeight" min="80" max="280" value="150">
+<label>Banner overlay</label>
+<select id="overlay">
+<option value="none">None</option><option value="gradient">Gradient</option>
+<option value="dark">Dark overlay</option><option value="glitter">Glitter</option>
+<option value="stars">Starry sky</option><option value="aurora">Aurora</option>
+<option value="sunset">Sunset glow</option><option value="mesh">Grid mesh</option>
+<option value="vintage">Vintage tint</option><option value="holo">Holographic flow</option>
+<option value="blur">Soft blur</option>
+</select>
+<label>Banner divider</label>
+<select id="bannerDivider">
+<option value="fade">Soft fade</option><option value="wave">Flowing wave</option>
+<option value="bubbly">Round bubbles</option><option value="none">None</option>
+</select>
+</div>
+
+<div class="panel">
+<h2>05 — Typography</h2>
+<label>Name font</label>
+<select id="font">
+<option value="-apple-system,BlinkMacSystemFont,sans-serif">System</option>
+<option value="Georgia,serif">Georgia</option>
+<option value="'Times New Roman',serif">Classic serif</option>
+<option value="cursive">Cursive</option>
+<option value="'Brush Script MT',cursive">Handwritten</option>
+<option value="monospace">Monospace</option>
+<option value="'Trebuchet MS',sans-serif">Trebuchet</option>
+<option value="Impact,sans-serif">Impact</option>
+<option value="'Arial Black',sans-serif">Arial Black</option>
+<option value="Verdana,sans-serif">Verdana</option>
+<option value="Palatino,serif">Palatino</option>
+<option value="'Courier New',monospace">Typewriter</option>
+<option value="fantasy">Fantasy</option>
+</select>
+<label>Text color</label><input type="color" id="textColor" value="#292936">
+<label>Name style</label>
+<select id="nameStyle"><option value="">Normal</option><option value="italic">Italic</option><option value="uppercase">Uppercase</option><option value="shadow">Shadow</option><option value="gradient">Gradient text</option></select>
+<label>Bio font size</label><input type="range" id="bioSize" min="11" max="20" value="14">
+</div>
+
+<div class="panel">
+<h2>06 — Flair, badges & nameplate</h2>
+<label>Flair symbol</label>
+<select id="flair">
+<option value="">None</option><option value="♟">♟ Chess</option><option value="♛">♛ Queen</option><option value="✦">✦ Star</option><option value="✿">✿ Flower</option><option value="❀">❀ Blossom</option><option value="☾">☾ Moon</option><option value="☀">☀ Sun</option><option value="🦢">🦢 Swan</option><option value="🦋">🦋 Butterfly</option><option value="🎨">🎨 Artist</option><option value="💎">💎 Diamond</option><option value="👑">👑 Royal</option><option value="🌙">🌙 Night</option><option value="🪐">🪐 Space</option><option value="🌸">🌸 Sakura</option><option value="⚡">⚡ Lightning</option>
+</select>
+<label>Flair label</label><input id="flairLabel" placeholder="Your flair title">
+<label>Flair color</label><input type="color" id="flairColor" value="#899be9">
+<label>Custom badges (comma-separated)</label><input id="badge" placeholder="Verified, VIP, Artist">
+<label>Badge color</label><input type="color" id="badgeColor" value="#899be9">
+<label>Nameplate text</label><input id="nameplate" placeholder="Your exclusive nameplate">
+<label>Nameplate color</label><input type="color" id="nameplateColor" value="#899be9">
+</div>
+
+<div class="panel">
+<h2>07 — Highlights</h2>
+<div id="highlightEditors"></div>
+<button class="secondary full" id="addHighlight">+ Add highlight</button>
+</div>
+
+<div class="panel">
+<h2>08 — Profile Appearance</h2>
+<div class="row">
+<div><label>Background</label><input type="color" id="background" value="#f9f8ff"></div>
+<div><label>Accent color</label><input type="color" id="accent2" value="#899be9"></div>
+</div>
+<label>Background style</label>
+<select id="backgroundStyle"><option value="">Plain</option><option value="dots">Dots</option><option value="stripes">Stripes</option><option value="stars">Stars</option></select>
+<label>Profile effect</label>
+<select id="effect">
+<option value="">None</option><option value="glow">Glow</option>
+<option value="neon">Neon aura</option><option value="sparkle">Sparkle text</option>
+<option value="float">Floating avatar</option><option value="pulse">Pulsing frame</option>
+<option value="shimmer">Shimmering nameplate</option><option value="breathe">Breathing glow</option>
+<option value="holo">Holographic background</option><option value="border">Inset border</option>
+<option value="soft">Soft shadow</option><option value="glitter">Glitter background</option>
+<option value="tilt">Tilted avatar</option>
+</select>
+<label>Content divider</label>
+<select id="divider">
+<option value="">Solid</option><option value="dashed">Dashed</option>
+<option value="dotted">Dotted</option><option value="double">Double</option>
+<option value="gradient">Gradient</option><option value="wave">Flowing wave</option>
+<option value="doublewave">Double wave</option><option value="scallop">Round scallops</option>
+</select>
+<label>Highlight section title</label><input id="highlightTitle" value="Highlights">
+</div>
+
+<button class="full" onclick="resetAll()">Reset customizations</button>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+let avatarURL="",bannerURL="",highlights=[];
+
+function update(){
+ const p=$('profile');
+ p.style.setProperty('--accent',$('accent').value);
+ p.style.setProperty('--profile-bg',$('background').value);
+ p.style.setProperty('--profile-text',$('textColor').value);
+ p.className='preview '+$('effect').value.split(' ').filter(Boolean).map(x=>'effect-'+x).join(' ')+' '+$('backgroundStyle').value;
+
+ $('pName').textContent=$('name').value||'Your Name';
+ $('pSub').textContent=$('sub').value;
+ let user=$('username').value;
+ $('pUser').textContent=user?(user.startsWith('@')?user:'@'+user):'@username';
+ $('pBio').textContent=$('bio').value||'Your bio appears here.';
+ $('pPronouns').textContent=$('pronouns').value;
+ $('pLocation').textContent=$('location').value;
+ $('pWebsite').textContent=$('website').value;
+ $('pHighlightTitle').textContent=$('highlightTitle').value;
+
+ $('pName').style.fontFamily=$('font').value;
+ $('pName').style.color=$('textColor').value;
+ $('pBio').style.fontSize=$('bioSize').value+'px';
+ let style=$('nameStyle').value;
+ $('pName').style.fontStyle=style==='italic'?'italic':'normal';
+ $('pName').style.textTransform=style==='uppercase'?'uppercase':'none';
+ $('pName').style.textShadow=style==='shadow'?'2px 2px 7px #888':'none';
+ $('pName').style.background=style==='gradient'?'linear-gradient(90deg,var(--accent),#d78acb)':'none';
+ $('pName').style.backgroundClip=style==='gradient'?'text':'border-box';
+ $('pName').style.webkitTextFillColor=style==='gradient'?'transparent':'';
+
+ $('pFlair').replaceChildren();
+ if($('flair').value){
+  const s=document.createElement('span');s.className='flair-icon';s.textContent=$('flair').value;s.style.color=$('flairColor').value;$('pFlair').append(s);
+  if($('flairLabel').value){const l=document.createElement('span');l.className='flair-label';l.textContent=$('flairLabel').value;$('pFlair').append(l)}
+ }
+ $('pBadges').replaceChildren();
+ if($('badge').value)$('badge').value.split(',').map(x=>x.trim()).filter(Boolean).forEach(v=>{const b=document.createElement('span');b.className='badge';b.textContent=v;b.style.background=$('badgeColor').value;$('pBadges').append(b)});
+ $('pNameplate').replaceChildren();
+ if($('nameplate').value){const n=document.createElement('span');n.className='nameplate';n.textContent=$('nameplate').value;n.style.background=$('nameplateColor').value;$('pNameplate').append(n)}
+
+ $('pAvatar').className='avatar '+$('avatarShape').value;
+ $('pFrame').className='avatar-frame '+$('frame').value;
+
+ // Status bubble
+ const bubble=$('pStatusBubble');
+ const status=$('statusType').value;
+ bubble.className='status-bubble '+status;
+ bubble.textContent=status==='custom'?($('statusCustom').value||'HEY'):status==='none'?'':status==='online'?'':status==='idle'?'':status==='busy'?'':status==='offline'?'': '';
+ bubble.style.display=status==='none'?'none':'flex';
+ if(status==='online')bubble.style.background='#35c878';
+ if(status==='idle')bubble.style.background='#f2b83f';
+ if(status==='busy')bubble.style.background='#ed5965';
+ if(status==='offline'||status==='invisible')bubble.style.background='#9699a5';
+ $('pStatusText').textContent=$('statusLabel').value==='yes'&&status!=='none'?'Status: '+(status==='custom'?$('statusCustom').value:status.charAt(0).toUpperCase()+status.slice(1)):'';
+
+ // Banner
+ $('pBanner').style.height=$('bannerHeight').value+'px';
+ $('pOverlay').className='banner-overlay '+$('overlay').value;
+ const d=$('pBannerDivider'),type=$('bannerDivider').value;
+ d.className='banner-divider '+type;
+ d.replaceChildren();
+
+ if(type==='wave'){
+  d.innerHTML='<svg viewBox="0 0 600 65" preserveAspectRatio="none"><path d="M0 30 C45 4 85 4 130 30 S215 56 260 30 S345 4 390 30 S475 56 520 30 S575 4 600 25 L600 65 L0 65Z" fill="var(--profile-bg)"/></svg>';
+ }
+ if(type==='bubbly'){
+  d.innerHTML='<svg viewBox="0 0 600 45" preserveAspectRatio="none"><path d="M0 22.5 A22.5 22.5 0 0 1 45 22.5 A22.5 22.5 0 0 1 90 22.5 A22.5 22.5 0 0 1 135 22.5 A22.5 22.5 0 0 1 180 22.5 A22.5 22.5 0 0 1 225 22.5 A22.5 22.5 0 0 1 270 22.5 A22.5 22.5 0 0 1 315 22.5 A22.5 22.5 0 0 1 360 22.5 A22.5 22.5 0 0 1 405 22.5 A22.5 22.5 0 0 1 450 22.5 A22.5 22.5 0 0 1 495 22.5 A22.5 22.5 0 0 1 540 22.5 A22.5 22.5 0 0 1 585 22.5 L600 22.5 L600 45 L0 45Z" fill="var(--profile-bg)"/></svg>';
+ }
+
+ // Content divider
+ const cd=$('pDivider'),ct=$('divider').value;
+ cd.className='content-divider '+ct;
+ cd.replaceChildren();
+ if(ct==='wave'||ct==='doublewave'||ct==='scallop'){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 600 16');svg.setAttribute('preserveAspectRatio','none');
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  if(ct==='wave')path.setAttribute('d','M0 8 Q37 -4 75 8 T150 8 T225 8 T300 8 T375 8 T450 8 T525 8 T600 8');
+  if(ct==='doublewave')path.setAttribute('d','M0 4 Q37 -4 75 4 T150 4 T225 4 T300 4 T375 4 T450 4 T525 4 T600 4 M0 12 Q37 4 75 12 T150 12 T225 12 T300 12 T375 12 T450 12 T525 12 T600 12');
+  if(ct==='scallop')path.setAttribute('d','M0 8 A8 8 0 0 1 16 8 A8 8 0 0 1 32 8 A8 8 0 0 1 48 8 A8 8 0 0 1 64 8 A8 8 0 0 1 80 8 A8 8 0 0 1 96 8 A8 8 0 0 1 112 8 A8 8 0 0 1 128 8 A8 8 0 0 1 144 8 A8 8 0 0 1 160 8 A8 8 0 0 1 176 8 A8 8 0 0 1 192 8 A8 8 0 0 1 208 8 A8 8 0 0 1 224 8 A8 8 0 0 1 240 8 A8 8 0 0 1 256 8 A8 8 0 0 1 272 8 A8 8 0 0 1 288 8 A8 8 0 0 1 304 8 A8 8 0 0 1 320 8 A8 8 0 0 1 336 8 A8 8 0 0 1 352 8 A8 8 0 0 1 368 8 A8 8 0 0 1 384 8 A8 8 0 0 1 400 8 A8 8 0 0 1 416 8 A8 8 0 0 1 432 8 A8 8 0 0 1 448 8 A8 8 0 0 1 464 8 A8 8 0 0 1 480 8 A8 8 0 0 1 496 8 A8 8 0 0 1 512 8 A8 8 0 0 1 528 8 A8 8 0 0 1 544 8 A8 8 0 0 1 560 8 A8 8 0 0 1 576 8 A8 8 0 0 1 592 8');
+  path.setAttribute('fill','none');path.setAttribute('stroke','var(--accent)');path.setAttribute('stroke-width','3');
+  svg.append(path);cd.append(svg);
+ }
+
+ if(avatarURL)$('pAvatar').src=avatarURL;
+ if(bannerURL)$('pBanner').style.backgroundImage=`url("${bannerURL}")`;
+ renderHighlights();
+}
+
+function renderHighlights(){
+ const area=$('pHighlights');area.replaceChildren();
+ highlights.forEach(h=>{
+  const item=document.createElement('div');item.className='highlight';
+  if(h.url){const img=document.createElement('img');img.src=h.url;img.alt=h.title||'Highlight';item.append(img)}
+  else{const emoji=document.createElement('div');emoji.className='emoji';emoji.textContent=h.emoji||'✦';item.append(emoji)}
+  const label=document.createElement('span');label.textContent=h.title||'Highlight';item.append(label);area.append(item);
+ });
+}
+
+function addHighlight(){
+ const h={title:'New highlight',emoji:'✦',url:''};highlights.push(h);
+ const editor=document.createElement('div');editor.style.cssText='border:1px solid #eee;padding:12px;border-radius:12px;margin-top:10px';
+ const title=document.createElement('label');title.textContent='Highlight name';
+ const ti=document.createElement('input');ti.value=h.title;ti.oninput=()=>{h.title=ti.value;renderHighlights()};
+ const emojiLabel=document.createElement('label');emojiLabel.textContent='Cover emoji';
+ const ei=document.createElement('input');ei.value=h.emoji;ei.oninput=()=>{h.emoji=ei.value;renderHighlights()};
+ const fileLabel=document.createElement('label');fileLabel.textContent='Cover image or GIF';
+ const file=document.createElement('input');file.type='file';file.accept='image/*';
+ file.onchange=()=>{if(file.files[0]){h.url=URL.createObjectURL(file.files[0]);renderHighlights()}};
+ const remove=document.createElement('button');remove.className='danger full';remove.textContent='Remove highlight';remove.style.marginTop='12px';
+ remove.onclick=()=>{highlights=highlights.filter(x=>x!==h);editor.remove();renderHighlights()};
+ editor.append(title,ti,emojiLabel,ei,fileLabel,file,remove);$('highlightEditors').append(editor);renderHighlights();
+}
+$('addHighlight').onclick=addHighlight;
+
+const ids=['name','username','sub','bio','pronouns','location','website','avatarShape','frame','accent','statusType','statusCustom','statusLabel','bannerHeight','overlay','bannerDivider','font','textColor','nameStyle','bioSize','flair','flairLabel','flairColor','badge','badgeColor','nameplate','nameplateColor','background','accent2','backgroundStyle','effect','divider','highlightTitle'];
+ids.forEach(id=>{$(id).addEventListener('input',update);$(id).addEventListener('change',update)});
+
+$('avatarFile').onchange=e=>{const f=e.target.files[0];if(f){avatarURL=URL.createObjectURL(f);$('pAvatar').src=avatarURL}update()};
+$('bannerFile').onchange=e=>{const f=e.target.files[0];if(f)bannerURL=URL.createObjectURL(f);update()};
+function resetAll(){if(confirm('Reset all profile customizations?'))location.reload()}
+update();
+</script>
+</body>
+</html>
